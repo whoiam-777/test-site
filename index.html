@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GOVERDOVSKAYA — Speak English</title>
+  <meta name="description" content="Преодолей языковой барьер и заговори по-английски уверенно." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#1c1c1c;
+      --muted:#7d7d7d;
+      --muted2:#a8a8a8;
+      --line:#f0d7de;
+      --panel:#efefef;
+      --pink:#ff2f90;
+
+      --max: 1180px;
+      --pad: clamp(18px, 3vw, 44px);
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(0,0,0,.06);
+      --shadow2: 0 14px 34px rgba(0,0,0,.08);
+
+      --headerH: 78px; /* будет обновляться JS-ом */
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x:hidden;
+    }
+    a{color:inherit; text-decoration:none}
+    button{font:inherit}
+
+    /* ====== Utilities ====== */
+    .wrap{max-width:var(--max); margin:0 auto; padding:0 var(--pad)}
+    .muted{color:var(--muted)}
+    .muted2{color:var(--muted2)}
+    .accent{color:var(--pink)}
+    .thin-line{height:1px; background:var(--line)}
+    .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0}
+
+    .reveal{
+      opacity:0;
+      transform: translateY(14px);
+      transition: opacity .7s ease, transform .7s ease;
+      will-change: opacity, transform;
+    }
+    .reveal.is-in{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    /* ====== Header ====== */
+    header{
+      position: sticky;
+      top:0;
+      z-index: 50;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 18px;
+      padding: 18px 0; /* горизонталь задаёт .wrap */
+    }
+    .brand{
+      font-family: Oswald, sans-serif;
+      letter-spacing:.08em;
+      font-weight:500;
+      color: var(--pink);
+      font-size: 18px;
+      white-space: nowrap;
+    }
+    .menu{
+      display:flex;
+      gap: 26px;
+      align-items:center;
+      justify-content:center;
+      flex: 1;
+      color:#4b4b4b;
+      font-size: 13px;
+      white-space:nowrap;
+      min-width: 0;
+    }
+    .menu a{
+      opacity:.9;
+      transition: opacity .2s ease;
+    }
+    .menu a:hover{opacity:1}
+    .cta-outline{
+      border: 1.5px solid var(--pink);
+      color: var(--pink);
+      background: transparent;
+      padding: 14px 18px;
+      border-radius: 0;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 12px;
+      white-space:nowrap;
+      transition: background .25s ease, color .25s ease, transform .25s ease;
+    }
+    .cta-outline:hover{
+      background: var(--pink);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .burger{
+      display:none;
+      width:42px; height:42px;
+      border:1px solid var(--line);
+      background:#fff;
+      align-items:center; justify-content:center;
+      cursor:pointer;
+      flex: 0 0 auto;
+    }
+    .burger span{
+      display:block;
+      width:18px; height:2px;
+      background:#444;
+      position:relative;
+    }
+    .burger span:before,
+    .burger span:after{
+      content:"";
+      position:absolute; left:0;
+      width:18px; height:2px;
+      background:#444;
+    }
+    .burger span:before{top:-6px}
+    .burger span:after{top:6px}
+
+    /* Mobile panel */
+    .mobilePanel{
+      position:fixed;
+      inset:0;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(8px);
+      display:none;
+      z-index:80;
+    }
+    .mobilePanel.open{display:block}
+    .mp-inner{
+      padding: 18px var(--pad);
+      max-width: var(--max);
+      margin:0 auto;
+    }
+    .mp-top{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .mp-links{
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+      padding: 18px 0;
+      font-size: 16px;
+    }
+    .mp-links a{color:#3e3e3e}
+    .mp-links a:hover{color:#000}
+    .mp-cta{margin-top:10px}
+
+   /* ===== NEW HERO (ЗАГОЛОВОК) ===== */
+.hero{
+  position: relative;
+  min-height: calc(100svh - var(--headerH));
+  display:flex;
+  flex-direction: column;
+  overflow:hidden;
+  background:
+    radial-gradient(900px 520px at 46% 18%, rgba(255,47,144,.10), rgba(255,255,255,0) 60%),
+    #fff;
+}
+
+.hero-inner{
+  flex: 1 1 auto;
+  display:grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: clamp(18px, 4vw, 56px);
+  align-items:center;
+  padding: clamp(26px, 6vh, 70px) 0;
+  min-width:0;
+}
+
+.hero-copy{
+  min-width:0;
+  max-width: 640px;
+}
+
+.hero-title{
+  margin:0;
+  font-weight:700;
+  letter-spacing:-0.02em;
+  color:#2a2a2a;
+  font-size: clamp(34px, 4.6vw, 64px);
+  line-height:1.06;
+}
+
+.hero-sub{
+  margin: 14px 0 0;
+  color:#6f6f6f;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height:1.5;
+}
+.hero-sub strong{font-weight:600; color:#4a4a4a}
+
+.hero-actions{
+  margin-top: 22px;
+  display:flex;
+  flex-wrap:wrap;
+  gap: 12px 14px;
+  align-items:center;
+}
+
+.hero-btn{
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 0;
+  border: 1px solid var(--pink);
+  background: var(--pink);
+  color:#fff;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: 12px;
+  cursor:pointer;
+  transition: transform .22s ease, filter .22s ease;
+  white-space: nowrap;
+}
+.hero-btn:hover{transform: translateY(-1px); filter:saturate(1.05)}
+
+.hero-btn span{
+  font-weight:600;
+  letter-spacing:.02em;
+}
+
+.hero-link{
+  font-size: 13px;
+  color:#6f6f6f;
+  border-bottom: 1px solid rgba(0,0,0,.18);
+  padding-bottom: 2px;
+  transition: color .2s ease, border-color .2s ease;
+  white-space: nowrap;
+}
+.hero-link:hover{color:#2e2e2e; border-color: rgba(0,0,0,.3)}
+
+.hero-photoWrap{
+  position: relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-width:0;
+}
+
+.hero-photoGlow{
+  position:absolute;
+  inset:-40px -20px -40px -20px;
+  background: radial-gradient(closest-side, rgba(255,47,144,.18), rgba(255,255,255,0) 70%);
+  pointer-events:none;
+}
+
+.hero-photo{
+  position:relative;
+  width: min(520px, 100%);
+  height: clamp(520px, 74vh, 860px);
+  overflow:hidden;
+  background: transparent;
+}
+.hero-photo img{
+  width:100%;
+  height:100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display:block;
+}
+
+.hero-bottomBar{
+  flex: 0 0 auto;
+  padding: 14px var(--pad);
+  border-top: 1px solid rgba(255,47,144,.18);
+  background: rgba(255,255,255,.72);
+  backdrop-filter: blur(10px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 14px;
+}
+
+.hero-note{
+  font-size: 12px;
+  color:#8a8a8a;
+  line-height:1.35;
+  max-width: 720px;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 980px){
+  .hero-inner{
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items:start;
+    padding: 20px 0 0;
+  }
+
+  .hero-photoWrap{order: 2}
+  .hero-copy{order: 1}
+
+  .hero-photo{
+    width: 100%;
+    height: calc(100svh - var(--headerH) - 190px); /* авто-подбор под экран */
+    min-height: 420px;
+    max-height: 640px;
+  }
+
+  .hero-photo img{
+    object-position: center top;
+  }
+
+  .hero-bottomBar{
+    justify-content:center;
+    text-align:center;
+  }
+  .hero-note{max-width: 520px}
+}
+
+    /* ====== Section base ====== */
+    section{
+      position:relative;
+      padding: 84px 0;
+    }
+    .section-title-ghost{
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      color:#6d6d6d;
+      font-size: clamp(72px, 10vw, 170px);
+      line-height:.9;
+      margin:0;
+    }
+
+    /* ====== Manifesto ====== */
+    .manifest{
+      padding-top: 92px;
+      padding-bottom: 92px;
+      background:
+        radial-gradient(900px 520px at 45% 25%, rgba(255,47,144,.06), rgba(255,255,255,0) 60%),
+        #fff;
+    }
+    .manifest-grid{
+      display:grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 42px;
+      align-items:start;
+    }
+    .manifest-left{
+      color:#cfcfcf;
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-weight: 500;
+      font-size: clamp(34px, 3.7vw, 54px);
+      line-height: 1.05;
+      padding-top: 18px;
+    }
+    .bullets{
+      display:grid;
+      gap: 34px;
+      padding-top: 10px;
+    }
+    .bullet{
+      display:grid;
+      grid-template-columns: 18px 1fr;
+      gap: 16px;
+      align-items:start;
+      max-width: 520px;
+    }
+    .dot{
+      width:6px; height:6px;
+      background:#5a5a5a;
+      margin-top: 7px;
+      opacity:.85;
+    }
+    .bullet h4{
+      margin:0 0 8px;
+      font-size: 16px;
+      font-weight: 500;
+      color:#3b3b3b;
+    }
+    .bullet h4 .accent{font-weight:600}
+    .bullet p{
+      margin:0;
+      color:#6f6f6f;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* ====== Choose ====== */
+    .choose{
+      padding-top: 70px;
+      padding-bottom: 70px;
+      overflow:hidden;
+      background:
+        radial-gradient(900px 520px at 40% 30%, rgba(255,47,144,.06), rgba(255,255,255,0) 60%),
+        #fff;
+    }
+    .choose-bg{
+      position:absolute;
+      inset: 0;
+      background: url("images/choose-bg.jpg") center/cover no-repeat;
+      opacity: .11;
+      filter: grayscale(1);
+      pointer-events:none;
+    }
+    .brush{
+      position:absolute;
+      left:0;
+      top: 160px;
+      width: 100%;
+      height: 190px;
+      background: rgba(0,0,0,.06);
+      opacity: .45;
+      transform: skewY(-2deg);
+      transform-origin:left;
+      pointer-events:none;
+    }
+    .choose-grid{
+      position:relative;
+      display:grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 42px;
+      align-items:start;
+    }
+    .choose-left .hint{
+      margin-top: 18px;
+      font-size: 13px;
+      color:#8f8f8f;
+      max-width: 220px;
+      line-height: 1.35;
+    }
+    .cards{
+      display:flex;
+      flex-direction:column;
+      gap: 56px;
+      padding-top: 10px;
+    }
+    .card{
+      position:relative;
+      padding-right: 70px;
+    }
+    .num{
+      position:absolute;
+      right:0;
+      top: 0;
+      color:#cfcfcf;
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: .06em;
+    }
+    .card h3{
+      margin:0 0 10px;
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-weight: 500;
+      line-height: 1.05;
+      font-size: clamp(26px, 3vw, 44px);
+      color:#4b4b4b;
+    }
+    .card h3 .accent{color:var(--pink)}
+    .card p{
+      margin: 0 0 18px;
+      color:#6a6a6a;
+      font-size: 13px;
+      line-height: 1.55;
+      max-width: 640px;
+    }
+    .btnrow{
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      max-width: 690px;
+    }
+    .btn-solid,
+    .btn-ghost{
+      height: 54px;
+      border-radius: 0;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 12px;
+      cursor:pointer;
+      transition: transform .22s ease, filter .22s ease, background .22s ease, color .22s ease;
+    }
+    .btn-solid{
+      border: 1px solid var(--pink);
+      background: var(--pink);
+      color:#fff;
+    }
+    .btn-ghost{
+      border: 1px solid var(--pink);
+      background: transparent;
+      color: var(--pink);
+    }
+    .btn-solid:hover,
+    .btn-ghost:hover{
+      transform: translateY(-1px);
+      filter: saturate(1.05);
+    }
+
+    /* ====== Reviews ====== */
+    .reviews{
+      padding-top: 86px;
+      padding-bottom: 110px;
+      background:
+        radial-gradient(900px 520px at 58% 26%, rgba(255,47,144,.07), rgba(255,255,255,0) 62%),
+        #fff;
+      overflow:hidden;
+    }
+    .reviews-stage{
+      position:relative;
+      min-height: 780px;
+    }
+    .reviews-title{
+      position:absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%,-50%);
+      text-align:center;
+      pointer-events:none;
+    }
+    .reviews-title h2{
+      margin:0;
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-weight: 500;
+      color:#6d6d6d;
+      font-size: clamp(76px, 10vw, 170px);
+      line-height: .9;
+    }
+    .reviews-title .sub{
+      margin-top: 8px;
+      color:#9a9a9a;
+      font-size: 12px;
+      letter-spacing: .02em;
+    }
+
+    .quote{
+      position:absolute;
+      width: min(360px, 82vw);
+      background: var(--panel);
+      border-radius: 0;
+      padding: 22px 22px 18px;
+      box-shadow: var(--shadow);
+      transition: transform .35s ease, box-shadow .35s ease;
+
+      --tx: 0px;
+      --ty: 0px;
+      transform: translate(var(--tx), var(--ty));
+    }
+    .quote:hover{
+      transform: translate(var(--tx), calc(var(--ty) - 4px));
+      box-shadow: var(--shadow2);
+    }
+    .q-text{
+      margin:0 0 16px;
+      color:#6b6b6b;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .q-text .accent{font-weight:600}
+    .q-foot{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap: 12px;
+    }
+    .q-author{
+      color:#6f6f6f;
+      font-size: 12px;
+      line-height:1.2;
+    }
+    .q-link{
+      color: var(--pink);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid rgba(255,47,144,.55);
+      padding-bottom: 2px;
+      white-space:nowrap;
+    }
+
+    .q1{left:0; top:30px}
+    .q2{left:42%; top:130px; --tx:-50%}
+    .q3{right:0; top:0}
+    .q4{right:0; top:310px}
+    .q5{left:180px; top:330px}
+    .q6{left:18px; bottom:60px}
+    .q7{left:58%; bottom:90px; --tx:-50%}
+
+    /* ====== About hero ====== */
+    .aboutHero{
+      padding-top: 86px;
+      padding-bottom: 86px;
+      background: #fff;
+    }
+    .aboutHero-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 42px;
+      align-items:center;
+    }
+    .aboutTitle{
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+    .aboutTitle h2{
+      margin: 0;
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-weight: 500;
+      color:#6d6d6d;
+      font-size: clamp(56px, 9vw, 150px);
+      line-height: .9;
+      text-align:center;
+    }
+    .aboutLeft{
+      color:#cfcfcf;
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-weight: 500;
+      font-size: clamp(30px, 3.1vw, 46px);
+      line-height: 1.05;
+    }
+    .aboutPhoto{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .aboutPhoto .frame{
+      width:min(420px, 92%);
+      aspect-ratio: 4/5;
+      background: rgba(0,0,0,.03);
+      overflow:hidden;
+      box-shadow: var(--shadow);
+    }
+    .aboutPhoto img{
+      width:100%;
+      height:100%;
+      object-fit: contain;
+      display:block;
+    }
+    .aboutRight{
+      color:#9b9b9b;
+      font-size: 12px;
+      line-height: 1.55;
+      max-width: 340px;
+      margin-left:auto;
+    }
+
+    /* ====== About stats list ====== */
+    .aboutStats{
+      padding-top: 36px;
+      padding-bottom: 86px;
+      background:#fff;
+    }
+    .rows{
+      border-top: 1px solid var(--line);
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 220px 1fr;
+      gap: 22px;
+      padding: 30px 0;
+      border-bottom: 1px solid var(--line);
+      align-items:start;
+    }
+    .row .label{
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-weight: 500;
+      font-size: 46px;
+      color:#6d6d6d;
+      line-height:1;
+    }
+    .row .text{
+      color:#6f6f6f;
+      font-size: 14px;
+      line-height: 1.55;
+      max-width: 720px;
+    }
+    .row .linepink{
+      height:1px;
+      background: rgba(255,47,144,.65);
+      width: 100%;
+      margin-top: 22px;
+      grid-column: 1 / -1;
+      opacity:.55;
+      display:none;
+    }
+
+    /* ====== Footer ====== */
+    footer{
+      position:relative;
+      padding: 80px 0 38px;
+      border-top: 1px solid var(--line);
+      background:#fff;
+      overflow:hidden;
+    }
+    .footer-top{
+      display:grid;
+      grid-template-columns: 1fr 1fr 180px;
+      gap: 28px;
+      align-items:start;
+    }
+    .f-title{
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--pink);
+      font-weight: 500;
+      font-size: 22px;
+      margin:0 0 16px;
+    }
+    .f-list{
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      color:#6f6f6f;
+      font-size: 13px;
+    }
+    .f-list a{opacity:.9}
+    .f-list a:hover{opacity:1; color:#3f3f3f}
+
+    .f-photo{
+      width: 120px;
+      aspect-ratio: 1/1;
+      margin-left:auto;
+      border-radius: 0;
+      overflow:hidden;
+      background: rgba(0,0,0,.04);
+      box-shadow: var(--shadow);
+    }
+    .f-photo img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+      filter: saturate(.95);
+    }
+
+    .toTop{
+      position:absolute;
+      right: var(--pad);
+      top: 76px;
+      width: 44px; height: 44px;
+      border: 1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition: transform .2s ease;
+    }
+    .toTop:hover{transform: translateY(-2px)}
+    .toTop:before{
+      content:"";
+      width: 10px; height: 10px;
+      border-right: 2px solid #7a7a7a;
+      border-top: 2px solid #7a7a7a;
+      transform: rotate(-45deg);
+      margin-top: 6px;
+    }
+
+    .footer-brand{
+      margin-top: 56px;
+      font-family: Oswald, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      font-weight: 500;
+      color:#6d6d6d;
+      font-size: clamp(70px, 12vw, 170px);
+      line-height: .9;
+      opacity: .95;
+      white-space:nowrap;
+    }
+    .footer-bottom{
+      margin-top: 24px;
+      display:flex;
+      gap: 18px;
+      align-items:flex-end;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      color:#8f8f8f;
+      font-size: 11px;
+      line-height:1.4;
+    }
+    .legal-links{
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+      margin-top: 14px;
+      color:#8a8a8a;
+      font-size: 12px;
+    }
+    .legal-links a:hover{color:#5a5a5a}
+    .rightnotes{
+      text-align:right;
+      margin-left:auto;
+      min-width: 220px;
+    }
+
+    /* ====== Responsive ====== */
+    @media (max-width: 980px){
+      .menu{display:none}
+      .cta-outline{display:none}
+      .burger{display:flex}
+
+      /* ===== HERO MOBILE (фиксы: ничего не уезжает за край) ===== */
+      .hero-grid{
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr;
+        align-items: start;
+        gap: 0;
+
+        /* только вертикаль, горизонталь оставляет .wrap */
+        padding-top: 18px;
+        padding-bottom: 0;
+      }
+
+      .hero-left,
+      .hero-right{
+        padding-bottom: 0;
+        text-align: left;
+      }
+
+      /* Kicker справа сверху */
+      .hero-left{ position: relative; }
+      .hero-kicker{
+        position: absolute;
+        top: 6px;
+        right: 0;
+        max-width: 210px;
+        text-align: right;
+        margin: 0;
+        z-index: 3;
+      }
+
+      /* SPEAK */
+      .hero-left .hero-word{
+        font-size: clamp(58px, 18vw, 92px);
+        line-height: .82;
+        margin: 0;
+        letter-spacing: .01em;
+      }
+
+      /* ENGLISH */
+      .hero-right{
+        margin-top: -10px;
+      }
+      .hero-right .hero-word{
+        font-size: clamp(100px, 30vw, 150px);
+        line-height: .80;
+        margin: 0;
+        letter-spacing: .01em;
+      }
+
+      /* Фото занимает остаток */
+      .hero-mid{
+        align-self: stretch;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        margin-top: 6px;
+      }
+
+      .hero-mid::before{
+        bottom: 60px;
+        width: min(560px, 82vw);
+        height: min(420px, 62vw);
+        opacity: .9;
+      }
+
+      .hero-photo{
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        transform: none;
+        filter: none;
+        overflow: hidden; /* FIX: чтобы ничего не вылазило */
+      }
+
+      .hero-photo img{
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 18%;
+        display: block;
+        background: transparent;
+      }
+
+      .manifest-grid{grid-template-columns: 1fr; gap: 28px}
+      .manifest-left{font-size: clamp(28px, 7vw, 44px)}
+
+      .choose-grid{grid-template-columns: 1fr; gap: 26px}
+      .cards{gap: 38px}
+
+      /* ===== Reviews mobile: list like screenshot + correct order ===== */
+      .reviews-stage{
+        min-height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding-top: 10px;
+      }
+
+      .reviews-title{
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        text-align: left;
+        margin: 0 0 6px;
+        order: 0;
+      }
+
+      .reviews-title h2{
+        font-size: 64px;
+        line-height: 1;
+      }
+
+      .quote{
+        position: relative;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+
+        width: 100%;
+        max-width: none;
+
+        box-shadow: none;
+        border: 1px solid var(--line);
+
+        --tx: 0px;
+        --ty: 0px;
+      }
+
+      .quote:hover{
+        transform: translate(0px, 0px);
+        box-shadow: none;
+      }
+
+      .q1{order: 1}
+      .q4{order: 2}
+      .q3{order: 3}
+      .q2{order: 4}
+      .q5{order: 5}
+      .q7{order: 6}
+      .q6{order: 7}
+
+      .aboutHero-grid{grid-template-columns: 1fr; gap: 24px}
+      .aboutRight{margin-left:0; max-width: 520px}
+      .aboutLeft{font-size: clamp(26px, 7vw, 40px)}
+      .row{grid-template-columns: 1fr; gap: 12px}
+      .row .label{font-size: 42px}
+
+      .footer-top{grid-template-columns: 1fr; gap: 22px}
+      .f-photo{margin-left:0}
+      .rightnotes{text-align:left}
+      .toTop{top: 26px}
+      .footer-brand{white-space:normal}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{scroll-behavior:auto !important}
+      .reveal{transition:none !important; transform:none !important; opacity:1 !important}
+      .btn-solid, .btn-ghost, .cta-outline, .quote{transition:none !important}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav wrap">
+      <a class="brand" href="#top">GOVERDOVSKAYA</a>
+
+      <nav class="menu" aria-label="Основная навигация">
+        <a href="#choose">Форматы и стоимость</a>
+        <a href="#about">О преподавателе</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#guide">Бесплатный гайд</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+
+      <a class="cta-outline" href="#choose">ВЫБРАТЬ ФОРМАТ ОБУЧЕНИЯ</a>
+
+      <button class="burger" id="burger" aria-label="Открыть меню">
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobilePanel" id="mobilePanel" aria-hidden="true">
+    <div class="mp-inner">
+      <div class="mp-top">
+        <div class="brand">GOVERDOVSKAYA</div>
+        <button class="burger" id="closePanel" aria-label="Закрыть меню">
+          <span></span>
+        </button>
+      </div>
+      <div class="mp-links">
+        <a href="#choose" data-close>Форматы и стоимость</a>
+        <a href="#about" data-close>О преподавателе</a>
+        <a href="#reviews" data-close>Отзывы</a>
+        <a href="#guide" data-close>Бесплатный гайд</a>
+        <a href="#contacts" data-close>Контакты</a>
+      </div>
+      <div class="mp-cta">
+        <a class="cta-outline" href="#choose" data-close>ВЫБРАТЬ ФОРМАТ ОБУЧЕНИЯ</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="top">
+    <section class="hero">
+<div class="side-accent" aria-hidden="true"></div>
+
+<div class="hero-inner wrap">
+  <div class="hero-copy reveal">
+    <h1 class="hero-title">Свобода общения в любой точке мира</h1>
+    <p class="hero-sub"><strong>Travel Book + видеоурок</strong> по английскому для путешествий — чтобы уверенно общаться в аэропорту, отеле, кафе и в любых ситуациях.</p>
+
+    <div class="hero-actions">
+      <a class="hero-btn" href="#choose">Купить за <span>9 900 ₸</span></a>
+      <a class="hero-link" href="#choose">Что внутри и как работает</a>
+    </div>
+  </div>
+
+  <div class="hero-photoWrap reveal" aria-label="Фото автора">
+    <div class="hero-photoGlow" aria-hidden="true"></div>
+    <div class="hero-photo">
+      <img src="images/olga-hero.png" alt="Ольга Говердовская — фото на первом экране">
+    </div>
+  </div>
+</div>
+
+<div class="hero-bottomBar">
+  <div class="hero-note">Спокойный, чистый первый экран: продаём уверенность в поездке, а не «обучение».</div>
+</div>
+    </section>
+
+    <section class="manifest" id="manifest">
+      <div class="wrap manifest-grid">
+        <div class="manifest-left reveal">
+          СО МНОЙ ТЫ ПЕРЕСТАНЕШЬ<br>
+          ПРОСТО УЧИТЬ И НАЧНЁШЬ<br>
+          ЖИТЬ НА АНГЛИЙСКОМ
+        </div>
+
+        <div class="bullets">
+          <div class="bullet reveal">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <h4><span class="accent">Погружение</span> в английский</h4>
+              <p>
+                Авторские задания и максимум разговорной практики заменяют зубрёжку и всем надоевший школьный формат.
+                Обсуждаем повседневную жизнь, анализируем фильмы и разбираем песни. Язык становится частью твоей жизни
+              </p>
+            </div>
+          </div>
+
+          <div class="bullet reveal">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <h4><span class="accent">Разные форматы</span> обучения</h4>
+              <p>
+                Индивидуальные уроки, курсы и разговорный клуб.
+                Выбирай то, что тебе подходит или комбинируй для достижения любых целей
+              </p>
+            </div>
+          </div>
+
+          <div class="bullet reveal">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <h4><span class="accent">Мотивация</span> и поддержка</h4>
+              <p>
+                На моих программах обратная связь от преподавателя, тесты, общение и поддержка в общем чате
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="choose" id="choose">
+      <div class="choose-bg" aria-hidden="true"></div>
+      <div class="brush" aria-hidden="true"></div>
+
+      <div class="wrap choose-grid">
+        <div class="choose-left reveal">
+          <h2 class="section-title-ghost">CHOOSE</h2>
+          <div class="hint">Выбери свой формат<br>изучения языка</div>
+        </div>
+
+        <div class="cards">
+          <article class="card reveal">
+            <div class="num">01</div>
+            <h3><span class="accent">TRAVEL BOOK + ВИДЕОУРОК</span><br>«ПУТЕШЕСТВУЙ БЕЗ СТРЕССА»</h3>
+            <p>
+              Наслаждайся поездкой. Общение на все случаи жизни: в отеле, кафе, такси, магазине или на улице.
+              Задавай вопросы и понимай ответы собеседника. Уверенно действуй даже в непредвиденных ситуациях
+            </p>
+            <div class="btnrow">
+              <button class="btn-solid" type="button">КУПИТЬ</button>
+              <button class="btn-ghost" type="button">УЗНАТЬ ПОДРОБНЕЕ</button>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="num">02</div>
+            <h3><span class="accent">КУРС</span> «7 САМЫХ<br>ВАЖНЫХ ВРЕМЁН»</h3>
+            <p>
+              Узнай, как образуются и где применяются главные и самые нужные времена в английском языке.
+              Легко и грамотно общайся в любой ситуации
+            </p>
+            <div class="btnrow">
+              <button class="btn-solid" type="button">КУПИТЬ</button>
+              <button class="btn-ghost" type="button">УЗНАТЬ ПОДРОБНЕЕ</button>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="num">03</div>
+            <h3><span class="accent">ИНДИВИДУАЛЬНЫЕ</span><br>УРОКИ АНГЛИЙСКОГО</h3>
+            <p>
+              Выучи язык с нуля, разберись с грамматикой или более углублённо изучи разговорный английский
+            </p>
+            <div class="btnrow">
+              <button class="btn-solid" type="button">ЗАПИСАТЬСЯ</button>
+              <button class="btn-ghost" type="button">УЗНАТЬ ПОДРОБНЕЕ</button>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="num">04</div>
+            <h3><span class="accent">ИНДИВИДУАЛЬНЫЙ</span><br>РАЗБОР</h3>
+            <p>
+              Узнай свой уровень знания английского и получи персонализированный план по изучению языка
+              для достижения именно твоих целей
+            </p>
+            <div class="btnrow">
+              <button class="btn-solid" type="button">ЗАПИСАТЬСЯ</button>
+              <button class="btn-ghost" type="button">УЗНАТЬ ПОДРОБНЕЕ</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="reviews" id="reviews">
+      <div class="wrap">
+        <div class="reviews-stage">
+          <div class="reviews-title reveal">
+            <h2>REVIEWS</h2>
+            <div class="sub">отзывы и результаты учеников</div>
+          </div>
+
+          <article class="quote q1 reveal">
+            <p class="q-text">«Начала заниматься месяц назад, <span class="accent">уже вижу первые результаты</span>»</p>
+            <div class="q-foot">
+              <div class="q-author">Катя<br><span class="muted2">об индивидуальных уроках</span></div>
+              <a class="q-link" href="javascript:void(0)">ПОЛНЫЙ ОТЗЫВ →</a>
+            </div>
+          </article>
+
+          <article class="quote q2 reveal">
+            <p class="q-text">«Появилась <span class="accent">уверенность, что всё получится</span>. Теперь я с вами надолго»</p>
+            <div class="q-foot">
+              <div class="q-author">Даниил<br><span class="muted2">об индивидуальных уроках</span></div>
+              <a class="q-link" href="javascript:void(0)">ПОЛНЫЙ ОТЗЫВ →</a>
+            </div>
+          </article>
+
+          <article class="quote q3 reveal">
+            <p class="q-text">«Я наконец-то поняла как и самое главное зачем употреблять этот странный и непонятный для всех <span class="accent">Present Perfect</span>»</p>
+            <div class="q-foot">
+              <div class="q-author">Александр<br><span class="muted2">о курсе для начинающих</span></div>
+              <a class="q-link" href="javascript:void(0)">ПОЛНЫЙ ОТЗЫВ →</a>
+            </div>
+          </article>
+
+          <article class="quote q4 reveal">
+            <p class="q-text">«Оля очень мягко сопровождала, помогала. <span class="accent">Я в восторге, и я приду ещё</span>»</p>
+            <div class="q-foot">
+              <div class="q-author">Светлана<br><span class="muted2">о разговорном клубе</span></div>
+              <a class="q-link" href="javascript:void(0)">ПОЛНЫЙ ОТЗЫВ →</a>
+            </div>
+          </article>
+
+          <article class="quote q5 reveal">
+            <p class="q-text">«После индивидуального разбора я <span class="accent">узнала, что конкретно надо делать, пошагово</span>. Теперь я просто следую рекомендациям»</p>
+            <div class="q-foot">
+              <div class="q-author">Алина<br><span class="muted2">об индивидуальном разборе</span></div>
+              <a class="q-link" href="javascript:void(0)">ПОЛНЫЙ ОТЗЫВ →</a>
+            </div>
+          </article>
+
+          <article class="quote q6 reveal">
+            <p class="q-text">«Занятия интересные, я вижу результат! <span class="accent">Я поняла темы, в которых никогда не могла разобраться</span>»</p>
+            <div class="q-foot">
+              <div class="q-author"><span class="muted2">&nbsp;</span></div>
+              <a class="q-link" href="javascript:void(0)">ПОЛНЫЙ ОТЗЫВ →</a>
+            </div>
+          </article>
+
+          <article class="quote q7 reveal">
+            <p class="q-text">«Здесь все такие добрые открытые. <span class="accent">Было классно</span>»</p>
+            <div class="q-foot">
+              <div class="q-author">Анастасия<br><span class="muted2">о разговорном клубе</span></div>
+              <a class="q-link" href="javascript:void(0)">ПОЛНЫЙ ОТЗЫВ →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="aboutHero" id="about">
+      <div class="wrap aboutHero-grid">
+        <div class="aboutTitle reveal">
+          <h2>GOVERDOVSKAYA OLGA</h2>
+        </div>
+
+        <div class="aboutLeft reveal">
+          ПРОТЯНИ МНЕ РУКУ,<br>
+          ДОВЕРЬСЯ И Я ПРИВЕДУ<br>
+          ТЕБЯ К РЕЗУЛЬТАТУ
+        </div>
+
+        <div class="aboutPhoto reveal">
+          <div class="frame" role="img" aria-label="Фото преподавателя">
+            <img src="images/olga-about.png" alt="Ольга Говердовская — фото в блоке о преподавателе">
+          </div>
+        </div>
+
+        <div class="aboutRight reveal">
+          Международный сертифицированный преподаватель английского языка с личным опытом проживания за границей.
+          Моё направление — разговорный английский
+        </div>
+      </div>
+    </section>
+
+    <section class="aboutStats">
+      <div class="wrap rows">
+        <div class="row reveal">
+          <div class="label">TRAVEL</div>
+          <div class="text">
+            Путешествую по миру. Испания, Франция, Австрия, Польша, Италия, Куба и любимая Майорка;
+            жила в Мексике и Германии
+          </div>
+        </div>
+
+        <div class="row reveal">
+          <div class="label">TEACH</div>
+          <div class="text">
+            Обучаю. За 5 лет провела 3000+ уроков и выпустила более 100 учеников, переехавших в США, ОАЭ,
+            Индонезию, Канаду и другие страны
+          </div>
+        </div>
+
+        <div class="row reveal">
+          <div class="label">COURSE</div>
+          <div class="text">
+            Автор полного курса для начинающих, курса «7 самых важных времён» книги, а также проверенных
+            методик и упражнений
+          </div>
+        </div>
+
+        <div class="row reveal">
+          <div class="label">PRACTICE</div>
+          <div class="text">
+            10 лет ежедневной практики английского языка с носителями, 3 года работы в международных отелях
+            с сотнями иностранных гостей каждый день, сертификат TESOL
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide" class="reveal" style="padding:70px 0; border-top:1px solid var(--line); background:#fff;">
+      <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;">
+        <div style="max-width:680px;">
+          <div style="font-family:Oswald,sans-serif; text-transform:uppercase; letter-spacing:.02em; color:#6d6d6d; font-size:42px; line-height:1;">
+            БЕСПЛАТНЫЙ ГАЙД
+          </div>
+          <div class="muted" style="margin-top:10px; font-size:13px; line-height:1.55;">
+            Раздел добавлен как якорь под меню «Бесплатный гайд». Если нужен точный контент этого блока — пришли скрин/текст, вставлю 1-в-1.
+          </div>
+        </div>
+        <button class="btn-solid" type="button" style="width:min(360px,100%);">ПОЛУЧИТЬ ГАЙД</button>
+      </div>
+    </section>
+
+    <footer id="contacts">
+      <button class="toTop" id="toTop" aria-label="Наверх"></button>
+
+      <div class="wrap footer-top">
+        <div>
+          <h3 class="f-title">НАВИГАЦИЯ</h3>
+          <div class="f-list">
+            <a href="#choose">форматы и стоимость</a>
+            <a href="#reviews">отзывы</a>
+            <a href="#about">о преподавателе</a>
+            <a href="#guide">бесплатный гайд</a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="f-title">КОНТАКТЫ</h3>
+          <div class="f-list">
+            <a href="javascript:void(0)">instagram*</a>
+            <a href="javascript:void(0)">вконтакте</a>
+            <a href="javascript:void(0)">telegram</a>
+            <a href="javascript:void(0)">whatsapp</a>
+          </div>
+        </div>
+
+        <div class="f-photo" aria-label="Фото" role="img">
+          <img src="images/footer-photo.jpg" alt="Фото в футере">
+        </div>
+      </div>
+
+      <div class="wrap footer-brand">GOVERDOVSKAYA</div>
+
+      <div class="wrap footer-bottom">
+        <div>
+          © 2025 Все права защищены<br>
+          ИП Говердовская О. Ю. ИНН 682010764119
+          <div class="legal-links">
+            <a href="javascript:void(0)">Политика конфиденциальности</a>
+            <a href="javascript:void(0)">Договор оферты</a>
+            <a href="javascript:void(0)">Согласие на обработку ПД</a>
+            <a href="javascript:void(0)">Согласие на получение рассылок</a>
+          </div>
+        </div>
+
+        <div class="rightnotes">
+          *запрещённая соцсеть в РФ<br>
+          <span class="muted2">Разработка сайта mary.website</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // динамически считаем высоту шапки, чтобы hero не зависел от "магического" 78px
+    const headerEl = document.querySelector('header');
+    function setHeaderHeightVar(){
+      if(!headerEl) return;
+      const h = Math.round(headerEl.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--headerH', h + 'px');
+    }
+    setHeaderHeightVar();
+    window.addEventListener('resize', setHeaderHeightVar);
+
+    // Mobile menu
+    const burger = document.getElementById('burger');
+    const mobilePanel = document.getElementById('mobilePanel');
+    const closePanel = document.getElementById('closePanel');
+
+    function openPanel(){
+      mobilePanel.classList.add('open');
+      mobilePanel.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu(){
+      mobilePanel.classList.remove('open');
+      mobilePanel.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+    }
+
+    burger?.addEventListener('click', openPanel);
+    closePanel?.addEventListener('click', closeMenu);
+    mobilePanel?.addEventListener('click', (e)=>{
+      if(e.target === mobilePanel) closeMenu();
+    });
+    document.querySelectorAll('[data-close]').forEach(a=>{
+      a.addEventListener('click', closeMenu);
+    });
+
+    // Scroll reveal
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+    // ToTop
+    document.getElementById('toTop')?.addEventListener('click', ()=>{
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
